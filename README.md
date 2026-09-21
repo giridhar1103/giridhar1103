@@ -16,3 +16,7 @@ Data professional focused on building end-to-end data solutions, from pipelines 
 
 
 
+
+
+
+
