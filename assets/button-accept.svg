@@ -1,0 +1,46 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 281 52" role="img" aria-labelledby="t s"><title id="t">accept: message on LinkedIn</title><desc id="s">Button. accept: message on LinkedIn</desc><style>svg{font-family:ui-monospace,SFMono-Regular,"SF Mono",Menlo,Consolas,"Liberation Mono",monospace;font-size:14px}
+.in{animation:in .3s ease-out backwards}
+.pulse{animation:lamp 2.4s ease-in-out infinite}
+.aside{opacity:0;animation:aside 6s step-end infinite}.ahead{animation:ahead 6s step-end infinite}
+.blink{opacity:0;animation:shut 6s step-end infinite}.smile{}
+@keyframes in{from{opacity:0}}
+@keyframes ahead{0%{opacity:1}40%{opacity:0}70%{opacity:1}94%{opacity:0}97%{opacity:1}}
+@keyframes aside{0%{opacity:0}40%{opacity:1}70%{opacity:0}}
+@keyframes shut{0%{opacity:0}94%{opacity:1}97%{opacity:0}}
+
+.eyes{animation:blink 5s step-end infinite;transform-box:fill-box;transform-origin:center}
+.lamp{animation:lamp 2.4s ease-in-out infinite}
+.wave{animation:wave 1.2s ease-in-out infinite alternate}
+.nod{animation:bob 1.8s ease-in-out infinite alternate}
+.sway{animation:sway 2.6s ease-in-out infinite alternate}
+.bob{animation:bob 1.5s ease-in-out infinite alternate}
+.crawl{animation:crawl 6s linear infinite}.lens{animation:lens 6s ease-in-out infinite}
+.alarm,.pop,.zap{animation:lamp 1.5s ease-in-out infinite}.pop{animation-name:pop}
+.drop{animation:drop 6s ease-in-out infinite}.train{animation:train 6s ease-in-out infinite}
+.water{animation:water 1s linear infinite}.needle{animation:needle 6s ease-in-out infinite}
+.turn{animation:turn 6s ease-in-out infinite}.twist{animation:sway 1.4s ease-in-out infinite alternate}
+.drip{opacity:0;animation:drip 6s ease-in infinite}
+.sweep{animation:spin 4s linear infinite}.ring{transform-box:fill-box;transform-origin:center;animation:ring 2s ease-out infinite}
+.grow{animation:grow 6s ease-out infinite}.surge{animation:surge 6s ease-in-out infinite}
+.press{animation:press 6s ease-in-out infinite}.poke{animation:poke 6s ease-in-out infinite}
+@keyframes blink{0%,100%{transform:none}95%{transform:scaleY(.15)}98%{transform:none}}
+@keyframes lamp{50%{opacity:.35}}
+@keyframes wave{from{transform:rotate(-14deg)}to{transform:rotate(16deg)}}
+@keyframes bob{from{transform:translateY(1.5px)}to{transform:translateY(-3px)}}
+@keyframes sway{from{transform:rotate(-12deg)}to{transform:rotate(14deg)}}
+@keyframes crawl{0%{transform:translateX(-140px)}45%,90%{transform:none}91%{transform:scale(0)}99%{transform:translateX(-140px) scale(0)}100%{transform:translateX(-140px)}}
+@keyframes lens{0%{transform:translate(-40px,-66px)}25%{transform:translate(-118px,-18px)}50%,90%{transform:none}100%{transform:translate(-40px,-66px)}}
+@keyframes pop{50%{transform:scale(1.15)}}
+@keyframes drop{0%,12%{transform:translateY(-60px);opacity:0}24%{transform:none;opacity:1}29%{transform:translateY(-9px)}34%,94%{transform:none;opacity:1}100%{opacity:0}}
+@keyframes train{0%{transform:translateX(-310px)}35%,60%{transform:none}100%{transform:translateX(310px)}}
+@keyframes water{to{stroke-dashoffset:-18}}
+@keyframes needle{0%,30%{transform:rotate(-138deg)}36%{transform:rotate(-128deg)}42%{transform:rotate(-142deg)}62%,94%{transform:none}100%{transform:rotate(-138deg)}}
+@keyframes turn{0%,30%{transform:none}38%{transform:rotate(-26deg)}44%{transform:none}52%{transform:rotate(-26deg)}58%,100%{transform:none}}
+@keyframes drip{0%{opacity:0;transform:translateY(-14px)}6%{opacity:1}16%{opacity:0;transform:translateY(20px)}17%{opacity:0;transform:translateY(-14px)}23%{opacity:1}33%,100%{opacity:0;transform:translateY(20px)}}
+@keyframes spin{to{transform:rotate(360deg)}}
+@keyframes ring{from{transform:scale(1);opacity:1}to{transform:scale(3.4);opacity:0}}
+@keyframes grow{0%{transform:scaleY(0)}20%,94%{transform:none}100%{transform:scaleY(0)}}
+@keyframes surge{0%,38%{transform:scaleY(.23)}55%,92%{transform:none}100%{transform:scaleY(.23)}}
+@keyframes press{0%,30%{transform:none}35%{transform:translateY(13px)}42%,100%{transform:none}}
+@keyframes poke{0%{transform:translateY(-18px)}30%{transform:none}35%{transform:translateY(-13px)}42%{transform:none}100%{transform:translateY(-18px)}}
+@media (prefers-reduced-motion:reduce){*{animation:none!important}}</style><rect x="3" y="3" width="275" height="46" rx="14" fill="#22b573" stroke="#1c1526" stroke-width="3.5" stroke-linejoin="round" stroke-linecap="round"/><text x="22" y="32" class="" font-size="18" font-weight="700" fill="#1c1526" text-anchor="start">accept</text><text x="96" y="32" class="" font-size="14" font-weight="400" fill="#1c1526" text-anchor="start">message on LinkedIn</text></svg>

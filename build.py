@@ -1,29 +1,43 @@
-"""Draws the profile hero. Edit TRACE or ANSWER, run `python build.py`, commit assets/.
+"""Draws every picture in the README. Change the words below, run `python build.py`, commit assets/.
 
-Writes four SVGs: desktop and phone, each in light and dark. No dependencies.
+No dependencies. The robots themselves live in crew.py. It also lists any TODO left in README.md.
 """
 from html import escape
 from pathlib import Path
 
-OUT = Path(__file__).parent / "assets"
+import crew
+from crew import CREAM, GLASS, K, MINT, RED, SUN, dot, label, line, path, rect
 
-# (repo, result for desktop, result for phone)
-TRACE = [
-    ("RevPr", "caught 21 of 24 reintroduced bugs", "caught 21 of 24 test bugs"),
-    ("OddClause", "found 45 of 47 planted conflicts", "found 45 of 47 conflicts"),
-    ("NYCynapse.Ai", "covers a billion rows of city data", "covers a billion rows"),
+HERE = Path(__file__).parent
+OUT = HERE / "assets"
+
+# key, name, ground, text on ground, robot, colour, shade, scene, tool, argument, result, caption, ships a real MCP server
+CREW = [
+    ("revpr", "RevPr", "#2f5bea", "#ffffff", crew.reviewer, "#ff7a66", "#d4523f", crew.scene_review,
+     "review_pull_request", "url", "21 of 24", ["real bugs caught", "in testing"], False),
+    ("oddclause", "OddClause", "#ffc93c", K, crew.paralegal, "#8f5cf0", "#6a3cc4", crew.scene_contracts,
+     "find_contradictions", "pdfs", "45 of 47", ["planted conflicts", "found in contracts"], True),
+    ("nycynapse", "NYCynapse.Ai", "#23236b", "#ffffff", crew.local, "#ffc93c", "#d99a10", crew.scene_city,
+     "ask_new_york", "question", "1 billion", ["rows of city data", "behind the answers"], True),
+    ("reliability", "Data Reliability Lab", "#ff8a5c", K, crew.fixer, "#14b8a6", "#0b8376", crew.scene_pipes,
+     "investigate_metric", "incident", "4 checks", ["on separate snapshots", "before a fix counts"], False),
+    ("earlyblip", "EarlyBlip", "#0c7a63", "#ffffff", crew.scout, "#ff8fc7", "#d45f9b", crew.scene_radar,
+     "find_rising_tech", "week", "76%", ["of its top 10 tech", "picks kept growing"], False),
+    ("breakstorm", "BreakStorm", "#8a3ffc", "#ffffff", crew.stagehand, "#5fc8ff", "#2b93cc", crew.scene_approve,
+     "propose_config_change", "change", "20% to 86%", ["paid ad fill in a", "simulated spike"], True),
 ]
-STALE = ("old README", "\u201cdata professional\u201d")
-ANSWER = ["Builds AI agents that use tools, show", "their sources and check their answers."]
-ANSWER_PHONE = ["Builds AI agents that use", "tools, show their sources", "and check their answers."]
+ANSWER = ["Builds AI agents that use tools, show their sources", "and check their answers."]
+ANSWER_PHONE = ["Builds AI agents that use tools,", "show their sources and check", "their answers."]
+STACK = ["Python", "LangGraph", "MCP", "RAG", "PostgreSQL", "pgvector", "FastAPI", "Docker", "LangChain", "DuckDB", "PySpark",
+         "AWS", "OpenTelemetry", "Terraform", "GitHub Actions"]
 
 THEMES = {
-    "dark": dict(panel="#11161d", edge="#2d3743", text="#e6edf3", muted="#8d9aa7", hot="#ff9a52",
-                 ok="#5cc9b1", bad="#ff7b72", unlit="#1d2530", ink="#080b0f", line="#5b6876"),
-    "light": dict(panel="#f6f8fa", edge="#cfd6de", text="#1f2328", muted="#59636e", hot="#b9480a",
-                  ok="#0a7562", bad="#c0302b", unlit="#e3e8ed", ink="#26190f", line="#26190f"),
+    "dark": dict(panel="#161022", edge="#43355e", text="#f4effa", muted="#a99cbd", hot="#ff9a52",
+                 unlit="#211a2e", ink="#0b0812", line="#6b5b85"),
+    "light": dict(panel="#fbf7ff", edge="#d9cdea", text=K, muted="#685a7c", hot="#c24d08",
+                  unlit="#ebe4f3", ink=K, line=K),
 }
-SHELL, SHADE, VISOR, GLOW = "#f28b3c", "#c8641d", "#0c1117", "#7ff0d6"
+SHELL, SHADE, VISOR, GLOW = "#f28b3c", "#c8641d", GLASS, MINT
 
 FONT = {
     "G": "01110 10001 10000 10111 10001 10001 01110", "I": "111 010 010 010 010 010 111",
@@ -43,13 +57,13 @@ def columns(word):
     return cols[:-1]
 
 
-def board(x, y, w, pitch, words, t):
+def board(x, y, w, pitch, words, t, key="d"):
     """A dot-matrix sign. words = [(text, colour)], lit one column at a time."""
     n, r = int(w // pitch), pitch * 0.36
     h = pitch * 9
-    out = [f'<defs><pattern id="d" width="{pitch}" height="{pitch}" patternUnits="userSpaceOnUse" x="{x}" y="{y}">'
+    out = [f'<defs><pattern id="{key}" width="{pitch}" height="{pitch}" patternUnits="userSpaceOnUse" x="{x}" y="{y}">'
            f'<circle cx="{pitch/2}" cy="{pitch/2}" r="{r:.2f}" fill="{t["unlit"]}"/></pattern></defs>'
-           f'<rect x="{x}" y="{y}" width="{n*pitch:.1f}" height="{h:.1f}" fill="url(#d)"/>']
+           f'<rect x="{x}" y="{y}" width="{n*pitch:.1f}" height="{h:.1f}" fill="url(#{key})"/>']
     c = 1
     for word, colour in words:
         for col in columns(word):
@@ -93,132 +107,244 @@ def robot(t, lamps, arm=True):
             + "".join(f'<circle cx="{x}" cy="289" r="8" fill="{SHADE}"/>' for x in (80, 107, 133, 160)))
 
 
-def text(x, y, s, colour, delay, extra="", cls=""):
-    return (f'<text class="in {cls}" style="animation-delay:{delay:.1f}s" x="{x}" y="{y}" fill="{colour}" {extra}>'
-            f'{escape(s)}</text>')
+MONO = 'ui-monospace,SFMono-Regular,"SF Mono",Menlo,Consolas,"Liberation Mono",monospace'
+SLOT = 3                       # seconds each agent gets in the hero
+LOOP = SLOT * len(CREW)
+p = lambda sec: f"{sec / LOOP * 100:.2f}%"
 
-
-def css():
-    return """<style>
-text{font:14px ui-monospace,SFMono-Regular,"SF Mono",Menlo,Consolas,"Liberation Mono",monospace}
-.b{font-weight:700}
-.in{animation:in .25s ease-out backwards}
-.cut{stroke-dasharray:1;animation:cut .4s ease-in backwards}
-.pulse{animation:pulse 2.4s ease-in-out infinite}
-.flow{animation:flow .7s linear 9;opacity:0}
-.aside,.blink{opacity:0}
-.ahead{animation:ahead 6s step-end 8s infinite,hide 6.6s step-end 1.2s backwards}
-.aside{animation:show 6.6s step-end 1.2s}
-.blink{animation:blink 6s step-end 8s infinite}
-.smile{animation:in .2s 8s backwards}
+CSS = "svg{font-family:" + MONO + ";font-size:14px}" + """
+.in{animation:in .3s ease-out backwards}
+.pulse{animation:lamp 2.4s ease-in-out infinite}
+.aside{opacity:0;animation:aside 6s step-end infinite}.ahead{animation:ahead 6s step-end infinite}
+.blink{opacity:0;animation:shut 6s step-end infinite}.smile{}
 @keyframes in{from{opacity:0}}
-@keyframes cut{from{stroke-dashoffset:1}to{stroke-dashoffset:0}}
-@keyframes pulse{50%{opacity:.45}}
-@keyframes flow{from{opacity:1;stroke-dashoffset:26}to{opacity:1;stroke-dashoffset:0}}
-@keyframes hide{from{opacity:0}to{opacity:1}}
-@keyframes show{from{opacity:1}to{opacity:0}}
-@keyframes ahead{0%{opacity:1}94%{opacity:0}97%{opacity:1}}
-@keyframes blink{0%{opacity:0}94%{opacity:1}97%{opacity:0}}
-@media (prefers-reduced-motion:reduce){*{animation:none!important}}
-</style>"""
+@keyframes ahead{0%{opacity:1}40%{opacity:0}70%{opacity:1}94%{opacity:0}97%{opacity:1}}
+@keyframes aside{0%{opacity:0}40%{opacity:1}70%{opacity:0}}
+@keyframes shut{0%{opacity:0}94%{opacity:1}97%{opacity:0}}
+""" + crew.SCENE_CSS
+HERO_CSS = f"""
+.ask,.reply{{stroke-dasharray:7 300;opacity:0;animation:ask {LOOP}s linear infinite}}.reply{{animation-name:reply}}
+.hop{{animation:hop {LOOP}s ease-out infinite}}.glow{{opacity:0;animation:glow {LOOP}s linear infinite}}
+.msg{{opacity:0;animation:msg {LOOP}s step-end infinite}}.msg.first{{opacity:1}}.back{{animation-name:back}}
+@keyframes ask{{0%{{opacity:1;stroke-dashoffset:7}}{p(.7)}{{opacity:1;stroke-dashoffset:-100}}{p(.71)},100%{{opacity:0;stroke-dashoffset:-100}}}}
+@keyframes reply{{0%,{p(1.3)}{{opacity:0;stroke-dashoffset:-100}}{p(1.31)}{{opacity:1;stroke-dashoffset:-100}}{p(2)}{{opacity:1;stroke-dashoffset:7}}{p(2.01)},100%{{opacity:0}}}}
+@keyframes hop{{0%,{p(.6)}{{transform:none}}{p(.8)}{{transform:translateY(-12px)}}{p(1)}{{transform:none}}{p(1.15)}{{transform:translateY(-6px)}}{p(1.3)},100%{{transform:none}}}}
+@keyframes glow{{0%,{p(.55)}{{opacity:0}}{p(.7)},{p(2)}{{opacity:1}}{p(2.5)},100%{{opacity:0}}}}
+@keyframes msg{{0%{{opacity:1}}{p(SLOT)},100%{{opacity:0}}}}
+@keyframes back{{0%{{opacity:0}}{p(1.3)}{{opacity:1}}{p(SLOT)},100%{{opacity:0}}}}"""
 
 
-TITLE = "Giridhar, AI engineer"
-DESC = ("A robot runs an agent trace. Asked who Giridhar is, it reads RevPr, OddClause and NYCynapse.Ai, "
-        "drops the old README as out of date, and answers: builds AI agents that use tools, show their sources and check their answers.")
-
-
-def svg(w, h, body):
+def svg(w, h, title, desc, body, css=""):
     return (f'<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 {w} {h}" role="img" aria-labelledby="t s">'
-            f'<title id="t">{TITLE}</title><desc id="s">{DESC}</desc>{css()}{body}</svg>\n')
+            f'<title id="t">{escape(title)}</title><desc id="s">{escape(desc)}</desc><style>{CSS}{css}</style>{body}</svg>\n')
 
 
-def cable(d, t):
-    return (f'<path d="{d}" fill="none" stroke="{t["line"]}" stroke-width="7" stroke-linecap="round"/>'
-            f'<path class="flow" d="{d}" fill="none" stroke="{GLOW}" stroke-width="3" stroke-dasharray="6 20" stroke-linecap="round" style="animation-delay:1.4s"/>')
+def at(x, y, body, scale=1, cls="", style=""):
+    inner = f'<g class="{cls}" style="{style}">{body}</g>' if cls else body
+    return f'<g transform="translate({x} {y}) scale({scale})">{inner}</g>'
 
 
-def strike(x, y, w, t, delay):
-    return (f'<path class="cut" pathLength="1" style="animation-delay:{delay}s" d="M{x} {y}H{x+w}" stroke="{t["bad"]}" stroke-width="2"/>')
+# ---------------------------------------------------------------- hero
+
+def tile(i, x, y, w, h):
+    key, name, ground, on, head, c, s = CREW[i][:7]
+    size = 1 if h > 130 else .82
+    return (rect(x, y, w, h, ground, 14) + f'<clipPath id="c{i}"><rect x="{x}" y="{y-20}" width="{w}" height="{h+18}" rx="14"/></clipPath>'
+            f'<g clip-path="url(#c{i})">{at(x + w/2 - 60*size, y + h - 124*size, crew.agent(head, c, s), size, "hop", f"animation-delay:{i*SLOT}s")}</g>'
+            + f'<rect class="glow" style="animation-delay:{i*SLOT}s" x="{x}" y="{y}" width="{w}" height="{h}" rx="14" fill="none" stroke="{MINT}" stroke-width="6"/>'
+            + rect(x + 8, y + h - 27, w - 16, 20, K, 6, "") + label(x + w/2, y + h - 12.5, name if len(name) < 16 else "Reliability Lab", 12.5, "#fff", "middle"))
 
 
-READS = [2.2, 3.4, 4.6]
+def wire(x, y, t, phone=False):
+    """The messages on the bus, one exchange per agent, in time with the packets."""
+    o = []
+    for i, a in enumerate(CREW):
+        tool, arg, result, cap = a[8], a[9], a[10], " ".join(a[11])
+        first = " first" if i == 0 else ""
+        d = f'style="animation-delay:{i*SLOT}s"'
+        ask = f'tools/call {tool}' if phone else f'{{"method": "tools/call", "params": {{"name": "{tool}"}}}}'
+        back = f"{result} {cap}"
+        gap = 26 if phone else 72
+        o.append(f'<g class="msg{first}" {d}><text x="{x}" y="{y}" fill="{t["hot"]}" font-weight="700" font-size="18">\u2192</text><text x="{x+gap}" y="{y}" fill="{t["text"]}">{escape(ask)}</text></g>')
+        if phone:
+            o.append(f'<g class="msg back{first}" {d}><text x="{x}" y="{y+22}" fill="{t["hot"]}" font-weight="700" font-size="18">\u2190</text><text x="{x+gap}" y="{y+22}" fill="{t["text"]}" font-weight="700">{escape(result)}</text>'
+                     f'<text x="{x+gap}" y="{y+42}" fill="{t["muted"]}">{escape(cap)}</text></g>')
+        else:
+            o.append(f'<g class="msg back{first}" {d}><text x="{x}" y="{y+25}" fill="{t["hot"]}" font-weight="700" font-size="18">\u2190</text><text x="{x+gap}" y="{y+25}" fill="{t["text"]}"><tspan font-weight="700">{escape(result)}</tspan> {escape(cap)}</text></g>')
+    return "".join(o)
 
 
-def desktop(t):
-    px, py, pw, ph = 312, 112, 544, 312
-    a, b, c = px + 24, px + 100, px + 216
-    o = [board(24, 20, 832, 7.6, [("GIRIDHAR", t["text"]), ("AI ENGINEER", t["hot"])], t)]
-    o.append(cable(f"M268 {py+220}H{px}", t))
-    o.append(f'<g transform="translate(24 118)">{robot(t, READS)}</g>')
-    o.append(f'<rect x="{px}" y="{py}" width="{pw}" height="{ph}" rx="12" fill="{t["panel"]}" stroke="{t["edge"]}" stroke-width="1.5"/>')
-    o.append(f'<rect x="{px-9}" y="{py+206}" width="18" height="28" rx="5" fill="{SHELL}" stroke="{t["ink"]}" stroke-width="3"/>')
-    y, step = py + 36, 28
-    o += [text(a, y, "ask", t["muted"], .6), text(b, y, "who is Giridhar?", t["text"], .6, cls="b")]
-    y += step
-    o += [text(a, y, "plan", t["muted"], 1.2), text(b, y, "read the repos, cite every claim", t["text"], 1.2)]
-    y += 8
-    for i, (repo, result, _) in enumerate(TRACE):
-        y += step
-        d = READS[i]
-        o += [text(a, y, "read", t["muted"], d - .6), text(b, y, repo, t["text"], d - .6, cls="b"),
-              text(c, y, result, t["text"], d), text(px + pw - 20, y, f"[{i+1}]", t["ok"], d, 'text-anchor="end"')]
-    y += step
-    o += [text(a, y, "read", t["muted"], 5.2), text(b, y, STALE[0], t["muted"], 5.2), text(c, y, STALE[1], t["muted"], 5.6),
-          strike(b - 2, y - 5, 274, t, 6.6)]
-    y += step + 8
-    o += [text(a, y, "verify", t["muted"], 6.4), text(b, y, "3 claims cited.", t["ok"], 6.4),
-          text(c + 12, y, "1 dropped: out of date.", t["bad"], 6.8)]
-    y += 14
-    o.append(f'<path class="in" style="animation-delay:7.6s" d="M{a} {y}H{px+pw-20}" stroke="{t["edge"]}" stroke-width="1.5"/>')
-    y += 26
-    o.append(text(a, y, "answer", t["hot"], 7.8, cls="b"))
-    for i, line in enumerate(ANSWER):
-        o.append(text(b, y + i * 22, line, t["text"], 7.8 + i * .3, cls="b"))
-    return svg(880, 446, "".join(o))
+HERO_TITLE = "Giridhar, AI engineer"
+HERO_DESC = ("An orange robot sends tool calls down a cable to six small robots, one for each project, and each sends back a result. "
+             "Answer: builds AI agents that use tools, show their sources and check their answers.")
 
 
-def phone(t):
-    w, px, py, pw = 400, 12, 308, 376
-    a, b = px + 18, px + 82
-    o = [board(12, 12, 376, 7.6, [("GIRIDHAR", t["text"])], t)]
-    o.append(cable(f"M200 278V{py}", t))
-    o.append(f'<g transform="translate(108 92) scale(.66)">{robot(t, READS, arm=False)}</g>')
-    body, y, step = [], py + 32, 24
-    body += [text(a, y, "ask", t["muted"], .6), text(b, y, "who is Giridhar?", t["text"], .6, cls="b")]
-    y += step
-    body += [text(a, y, "plan", t["muted"], 1.2), text(b, y, "read repos, cite claims", t["text"], 1.2)]
-    y += 6
-    for i, (repo, _, result) in enumerate(TRACE):
-        d = READS[i]
-        y += step
-        body += [text(a, y, "read", t["muted"], d - .6), text(b, y, repo, t["text"], d - .6, cls="b"),
-                 text(px + pw - 16, y, f"[{i+1}]", t["ok"], d, 'text-anchor="end"')]
-        y += 20
-        body.append(text(b, y, result, t["text"], d))
-    y += step + 2
-    body += [text(a, y, "read", t["muted"], 5.2), text(b, y, STALE[0], t["muted"], 5.2)]
-    y += 20
-    body += [text(b, y, STALE[1], t["muted"], 5.6), strike(b - 2, y - 5, 168, t, 6.6), strike(b - 2, y - 25, 88, t, 6.6)]
-    y += step + 4
-    body += [text(a, y, "verify", t["muted"], 6.4), text(b, y, "3 claims cited.", t["ok"], 6.4)]
-    y += 20
-    body.append(text(b, y, "1 dropped: out of date.", t["bad"], 6.8))
-    y += 14
-    body.append(f'<path class="in" style="animation-delay:7.6s" d="M{a} {y}H{px+pw-16}" stroke="{t["edge"]}" stroke-width="1.5"/>')
-    y += 26
-    body.append(text(a, y, "answer", t["hot"], 7.8, cls="b"))
-    for i, line in enumerate(ANSWER_PHONE):
-        body.append(text(b, y + i * 21, line, t["text"], 7.8 + i * .3, cls="b"))
-    y += 21 * (len(ANSWER_PHONE) - 1) + 24
-    o.append(f'<rect x="{px}" y="{py}" width="{pw}" height="{y-py}" rx="12" fill="{t["panel"]}" stroke="{t["edge"]}" stroke-width="1.5"/>')
-    return svg(w, y + 12, "".join(o + body))
+def hero(t):
+    o = [board(24, 14, 832, 7.6, [("GIRIDHAR", t["text"]), ("AI ENGINEER", t["hot"])], t)]
+    xs, w, h, ya, mid, yb = [372, 536, 700], 154, 146, 108, 277, 300
+    routes = []
+    for i in range(6):
+        cx = xs[i % 3] + w / 2
+        routes.append(f"M262 322H300V{mid}H{cx:.0f}|M{cx:.0f} {mid}V{ya+h if i < 3 else yb}")
+    joined = [r.replace("|M", "|L").replace("|L" + r.split("|M")[1].split("V")[0], "|") for r in routes]
+    o.append(line(f"M262 322H300V{mid}H{xs[2]+w/2:.0f}", t["line"], 11))
+    for i, r in enumerate(routes):
+        o.append(line(r.split("|")[1], t["line"], 11))
+    for i, r in enumerate(joined):
+        d = r.replace("|", "")
+        for cls, colour in (("ask", "#ffffff"), ("reply", MINT)):
+            o.append(f'<path d="{d}" pathLength="100" class="{cls}" style="animation-delay:{i*SLOT}s" fill="none" stroke="{colour}" stroke-width="5" stroke-linecap="round"/>')
+    o.append(at(22, 108, robot(t, [0, 0, 0])))
+    o.append(rect(286, 246, 54, 62, K, 10, f'stroke="{t["line"]}" stroke-width="3"') + label(313, 282, "MCP", 15, MINT, "middle"))
+    o += [tile(i, xs[i % 3], ya if i < 3 else yb, w, h) for i in range(6)]
+    y = 468
+    o.append(f'<rect x="24" y="{y}" width="832" height="150" rx="14" fill="{t["panel"]}" stroke="{t["edge"]}" stroke-width="2"/>')
+    o.append(wire(48, y + 36, t))
+    o.append(f'<path d="M48 {y+80}H832" stroke="{t["edge"]}" stroke-width="2"/>')
+    o.append(label(48, y + 110, "answer", 14, t["hot"]))
+    o += [label(120, y + 110 + i * 23, s, 15, t["text"]) for i, s in enumerate(ANSWER)]
+    return svg(880, 632, HERO_TITLE, HERO_DESC, "".join(o), HERO_CSS)
+
+
+def hero_phone(t):
+    o = [board(12, 10, 376, 7.6, [("GIRIDHAR", t["text"])], t), board(12, 80, 376, 6.2, [("AI ENGINEER", t["hot"])], t, "e")]
+    w, h, top, gap = 158, 118, 338, 22
+    ys = [top + r * (h + gap) for r in range(3)]
+    o.append(line(f"M200 306V{ys[2]+h/2}", t["line"], 11))
+    for i in range(6):
+        y = ys[i // 2] + h / 2
+        o.append(line(f"M200 {y}H{180 if i % 2 == 0 else 220}", t["line"], 11))
+    for i in range(6):
+        y = ys[i // 2] + h / 2
+        d = f"M200 306V{y}H{176 if i % 2 == 0 else 224}"
+        for cls, colour in (("ask", "#ffffff"), ("reply", MINT)):
+            o.append(f'<path d="{d}" pathLength="100" class="{cls}" style="animation-delay:{i*SLOT}s" fill="none" stroke="{colour}" stroke-width="5" stroke-linecap="round"/>')
+    o.append(at(128, 142, robot(t, [0, 0, 0], arm=False), .6))
+    o += [tile(i, 12 if i % 2 == 0 else 230, ys[i // 2], w, h) for i in range(6)]
+    y = ys[2] + h + 20
+    o.append(f'<rect x="12" y="{y}" width="376" height="200" rx="14" fill="{t["panel"]}" stroke="{t["edge"]}" stroke-width="2"/>')
+    o.append(wire(30, y + 32, t, True))
+    o.append(f'<path d="M30 {y+92}H370" stroke="{t["edge"]}" stroke-width="2"/>')
+    o.append(label(30, y + 118, "answer", 14, t["hot"]))
+    o += [label(30, y + 140 + i * 21, s, 15, t["text"]) for i, s in enumerate(ANSWER_PHONE)]
+    return svg(400, y + 212, HERO_TITLE, HERO_DESC, "".join(o), HERO_CSS)
+
+
+# ---------------------------------------------------------------- one card per agent
+
+def request(x, y, w, tool, arg):
+    return (rect(x, y, w, 62, K, 14, "") + label(x + 18, y + 25, "tools/call", 13, "#b9a9d6", weight=400)
+            + label(x + 18, y + 47, tool, 15, "#fff"))
+
+
+def response(x, y, w, h, result, cap):
+    return (rect(x, y, w, h, CREAM, 14) + label(x + 18, y + h / 2 - 8, result, 34)
+            + "".join(label(x + 18, y + h / 2 + 18 + i * 20, s, 15, "#5b4c6d", weight=400) for i, s in enumerate(cap)))
+
+
+def badge(x, y, on):
+    return (f'<rect x="{x}" y="{y}" width="146" height="24" rx="12" fill="none" stroke="{on}" stroke-width="2"/>'
+            + dot(x + 15, y + 12, 4.5, on, 'class="lamp"') + label(x + 27, y + 16.5, "has MCP server", 12.5, on))
+
+
+def desc(a):
+    return f"{a[1]}: a small robot at work. Tool call {a[8]}, result {a[10]} {' '.join(a[11])}."
+
+
+def card(a):
+    _, name, ground, on, head, c, s, scene, tool, arg, result, cap, mcp = a
+    o = [rect(2, 2, 876, 256, ground, 20), label(28, 44, name, 27, on)]
+    if mcp:
+        o.append(badge(28 + len(name) * 16.3 + 18, 23, on))
+    o += [at(22, 64, crew.agent(head, c, s, True), 1.22, "bob"), at(196, 74, scene()),
+          request(574, 24, 282, tool, arg), response(574, 100, 282, 134, result, cap)]
+    return svg(880, 260, name, desc(a), "".join(o))
+
+
+def card_phone(a):
+    _, name, ground, on, head, c, s, scene, tool, arg, result, cap, mcp = a
+    o = [rect(2, 2, 396, 400, ground, 20), label(20, 40, name, 24, on)]
+    if mcp:
+        o.append(badge(236, 20, on))
+    o += [at(8, 72, crew.agent(head, c, s, True), .9, "bob"), at(130, 70, scene(), .76),
+          request(18, 214, 364, tool, arg), response(18, 284, 364, 104, result, cap)]
+    return svg(400, 404, name, desc(a), "".join(o))
+
+
+# ---------------------------------------------------------------- the stack, on a belt
+
+def belt(w, phone=False):
+    colours = ["#ffc93c", "#5fc8ff", "#ff7a66", "#7ff0d6", "#b88bff", "#ff8fc7"]
+    crates, x = [], 0
+    for i, s in enumerate(STACK):
+        cw = len(s) * 9.1 + 40
+        crates.append(rect(x, 0, cw, 46, colours[i % 6], 8) + line(f"M{x+9} 9V37M{x+cw-9} 9V37", K, 2.5, 'stroke-opacity=".45"')
+                      + label(x + cw / 2, 28.5, s, 15, anchor="middle"))
+        x += cw + 16
+    run = "".join(crates)
+    css = f".belt{{animation:belt {x/28:.0f}s linear infinite}}@keyframes belt{{to{{transform:translateX(-{x:.0f}px)}}}}.wheel{{animation:spin 2.6s linear infinite reverse;transform-box:fill-box;transform-origin:center}}"
+    o = [f'<clipPath id="f"><rect x="3" y="3" width="{w-6}" height="194" rx="18"/></clipPath>', rect(2, 2, w - 4, 196, "#ffb3cf", 20), '<g clip-path="url(#f)">']
+    n = 3 if phone else 6
+    for i in range(n):
+        a = CREW[i]
+        o.append(at((w - 40) / n * (i + .5) + 20 - 51, 16, crew.agent(a[4], a[5], a[6], i % 2 == 1), .85, "bob", f"animation-delay:-{i*.5}s"))
+    o.append(at(10, 100, f'<g class="belt">{run}<g transform="translate({x:.0f} 0)">{run}</g></g>'))
+    o.append(rect(-10, 146, w + 20, 32, K, 0, ""))
+    for cx in range(24, w, 48):
+        o.append(at(cx, 162, f'<g class="wheel">{dot(0, 0, 11, "#d8dee9")}{line("M-7 0H7", K, 3)}</g>'))
+    return svg(w, 200, "Stack", "The small robots run a conveyor belt of crates labelled " + ", ".join(STACK) + ".", "".join(o) + "</g>", css)
+
+
+# ---------------------------------------------------------------- the sign-off and its buttons
+
+CONFETTI = (".confetti{transform-box:fill-box;transform-origin:center;transform:translateY(var(--y)) rotate(var(--r));animation:fall 9s linear infinite}"
+            "@keyframes fall{from{transform:translateY(0) rotate(0)}to{transform:translateY(420px) rotate(540deg)}}")
+
+
+def signoff(t, phone=False):
+    w, h = (400, 330) if phone else (880, 290)
+    o = [f'<clipPath id="f"><rect x="3" y="3" width="{w-6}" height="{h-6}" rx="18"/></clipPath>', rect(2, 2, w - 4, h - 4, "#3b1a66", 20), '<g clip-path="url(#f)">']
+    hues = [SUN, "#ff8fc7", MINT, "#5fc8ff", "#ff7a66", "#b88bff"]
+    for i in range(14 if phone else 34):
+        o.append(f'<rect x="{(i*97+31) % (w-30) + 12}" y="-14" width="8" height="12" rx="2" fill="{hues[i % 6]}" class="confetti" '
+                 f'style="animation-delay:-{i*.83 % 9:.1f}s;--y:{(i*53+17) % (h-60) + 30}px;--r:{i*47 % 360}deg"/>')
+    big = robot(THEMES["light"], [0, 0, 0], arm=False)
+    if phone:
+        spots = [(2 + i * 66, 244 + 8 * (i % 2), .55) for i in range(6)]
+        o.append(at(22, 82, big, .5))
+        bubble, tx, ty = "M160 34H380V146H160V124L138 134L160 102Z", 178, 64
+        words = [("elicitation/create", 13, 400), ("Want to talk to", 19, 700), ("the real one?", 19, 700)]
+    else:
+        spots = [(20, 168, .95), (126, 156, .95), (232, 168, .95), (530, 168, .95), (640, 156, .95), (750, 168, .95)]
+        o.append(at(345, 80, big, .8))
+        bubble, tx, ty = "M556 30H846V140H556V112L528 122L556 88Z", 580, 62
+        words = [("elicitation/create", 14, 400), ("Want to talk to", 23, 700), ("the real one?", 23, 700)]
+    for i, (x, y, sc) in enumerate(spots):
+        a = CREW[i]
+        o.append(at(x, y, crew.agent(a[4], a[5], a[6], True), sc, "bob", f"animation-delay:-{i*.4}s"))
+    o.append(path(bubble, CREAM))
+    o += [label(tx, ty + i * (29 if not phone else 28), s, z, "#6b5f7a" if i == 0 else K, weight=wt) for i, (s, z, wt) in enumerate(words)]
+    return svg(w, h, "Want to talk to the real one?", "The whole crew lines up and waves. A speech bubble asks: want to talk to the real one?", "".join(o) + "</g>", CONFETTI)
+
+
+def button(word, where, fill, on):
+    w = 40 + len(word) * 11 + len(where) * 8.6
+    return svg(round(w + 12), 52, f"{word}: {where}", f"Button. {word}: {where}",
+               rect(3, 3, round(w + 6), 46, fill, 14) + label(22, 32, word, 18, on) + label(30 + len(word) * 11, 32, where, 14, on, weight=400))
 
 
 if __name__ == "__main__":
     OUT.mkdir(exist_ok=True)
+    files = {}
     for name, t in THEMES.items():
-        (OUT / f"hero-{name}.svg").write_text(desktop(t), encoding="utf-8")
-        (OUT / f"hero-phone-{name}.svg").write_text(phone(t), encoding="utf-8")
-    for f in sorted(OUT.glob("*.svg")):
-        print(f.name, f.stat().st_size // 1024, "KB")
+        files[f"hero-{name}"], files[f"hero-phone-{name}"] = hero(t), hero_phone(t)
+    for a in CREW:
+        files[a[0]], files[a[0] + "-phone"] = card(a), card_phone(a)
+    files |= {"stack": belt(880), "stack-phone": belt(400, True), "crew": signoff(THEMES["light"]), "crew-phone": signoff(THEMES["light"], True),
+              "button-accept": button("accept", "message on LinkedIn", "#22b573", K), "button-decline": button("decline", "just look around", "#ffc93c", K)}
+    for name, body in files.items():
+        (OUT / f"{name}.svg").write_text(body, encoding="utf-8", newline="\n")
+    print(len(files), "pictures,", sum(len(b) for b in files.values()) // 1024, "KB")
+    for n, row in enumerate((HERE / "README.md").read_text(encoding="utf-8").splitlines(), 1):
+        if "TODO" in row:
+            print(f"README.md:{n} still to fill in: {row.strip()}")
